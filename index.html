@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="🌈">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora Borealis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #020208;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .ui-container {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .brand-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        h1 {
+            font-size: 5rem;
+            font-weight: 200;
+            letter-spacing: 0.7rem;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.95);
+            transition: transform 0.4s cubic-bezier(0.1, 0.8, 0.2, 1);
+        }
+
+        h1.active {
+            background: linear-gradient(135deg, #00ffaa, #00d2ff, #b347ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transform: scale(1.02);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            letter-spacing: 0.9rem;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            padding-left: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        h1.active + .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .download-btn {
+            margin-top: 1rem;
+            padding: 0.8rem 2.2rem;
+            font-size: 0.9rem;
+            font-weight: 300;
+            letter-spacing: 0.2rem;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .download-btn:hover {
+            color: #ffffff;
+            border-color: rgba(0, 255, 170, 0.6);
+            background: rgba(0, 255, 170, 0.05);
+            box-shadow: 0 0 20px rgba(0, 255, 170, 0.2), inset 0 0 8px rgba(0, 255, 170, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .download-btn:active {
+            transform: translateY(1px);
+            border-color: rgba(0, 210, 255, 0.6);
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="auroraCanvas"></canvas>
+
+    <div class="ui-container">
+        <div class="brand-group">
+            <h1 id="title">Aurora</h1>
+            <div id="subtitle" class="subtitle">Borealis</div>
+        </div>
+        <a href="https://borealis.aurora.upsilon.zip" class="download-btn">Download</a>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('auroraCanvas');
+        const ctx = canvas.getContext('2d');
+        const title = document.getElementById('title');
+        const subtitle = document.getElementById('subtitle');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        let pointer = { x: width / 2, y: height * 0.4, active: false, intensity: 0 };
+        let currentX = width / 2;
+        let currentY = height * 0.4;
+        let timer = null;
+        let time = 0;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        function handlePointerMove(x, y) {
+            pointer.x = x;
+            pointer.y = y;
+            pointer.active = true;
+            pointer.intensity = Math.min(pointer.intensity + 0.04, 1);
+            
+            title.classList.add('active');
+
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                pointer.active = false;
+            }, 150);
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            handlePointerMove(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        // Text Morphing Loop (BOREALIS <-> SOREALIS)
+        let currentWord = "BOREALIS";
+        
+        function mutateText() {
+            if (Math.random() > 0.6) {
+                let targetWord = currentWord === "BOREALIS" ? "SOREALIS" : "BOREALIS";
+                let tempWord = currentWord.split('');
+                let iterations = 0;
+                
+                let interval = setInterval(() => {
+                    if (iterations >= targetWord.length) {
+                        clearInterval(interval);
+                        currentWord = targetWord;
+                        subtitle.innerText = currentWord;
+                    } else {
+                        if (Math.random() > 0.3) {
+                            tempWord[iterations] = targetWord[iterations];
+                            subtitle.innerText = tempWord.join('');
+                        }
+                        iterations++;
+                    }
+                }, 40); 
+            }
+            setTimeout(mutateText, Math.random() * 2000 + 1000);
+        }
+        mutateText();
+
+        // Aurora Animation Canvas Loop
+        function animate() {
+            ctx.fillStyle = 'rgba(2, 2, 8, 0.06)';
+            ctx.fillRect(0, 0, width, height);
+
+            time += 0.006;
+
+            if (!pointer.active) {
+                pointer.intensity -= 0.01;
+                if (pointer.intensity < 0) pointer.intensity = 0;
+                
+                pointer.x = width / 2 + Math.sin(time * 0.5) * (width * 0.25);
+                pointer.y = height * 0.42 + Math.cos(time * 0.3) * (height * 0.06);
+                
+                if (pointer.intensity === 0) {
+                    title.classList.remove('active');
+                }
+            }
+
+            currentX += (pointer.x - currentX) * 0.04;
+            currentY += (pointer.y - currentY) * 0.04;
+
+            const finalIntensity = 0.25 + (pointer.intensity * 0.75);
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            
+            for (let j = 0; j < 4; j++) {
+                ctx.beginPath();
+                let waveHeight = currentY + Math.sin(time + j * 1.5) * 40;
+
+                for (let x = 0; x <= width; x += 8) {
+                    let baseNoise = Math.sin(x * 0.003 + time + j * 2) * 90 * finalIntensity;
+                    let curtainRays = Math.cos(x * 0.015 - time * 2) * 25 * finalIntensity;
+                    let microDetail = Math.sin(x * 0.04 + time * 3) * 8 * finalIntensity;
+
+                    let y = waveHeight + baseNoise + curtainRays + microDetail;
+
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+
+                let hue = (135 + j * 35 + Math.sin(time) * 15) % 360;
+                let grad = ctx.createLinearGradient(0, waveHeight - 200, 0, waveHeight + 150);
+                
+                grad.addColorStop(0, 'rgba(0,0,0,0)');
+                grad.addColorStop(0.3, `hsla(${hue}, 100%, 55%, ${0.08 * finalIntensity})`);
+                grad.addColorStop(0.5, `hsla(${(hue + 20) % 360}, 100%, 60%, ${0.12 * finalIntensity})`);
+                grad.addColorStop(0.7, `hsla(${(hue - 20) % 360}, 90%, 45%, ${0.04 * finalIntensity})`);
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 50 + j * 25 + (pointer.intensity * 20);
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+            }
+            
+            ctx.restore();
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
